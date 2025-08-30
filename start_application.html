@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Start Application — DTEF</title>
+  <meta name="description" content="Begin your DTEF sponsorship application. Complete the steps, upload documents, review and submit." />
+  <style>
+    /* ===== DTEF Start Application — Figma‑style Internal CSS ===== */
+    :root{
+      --blue:#2aa7ff; --blue-2:#0f7cd3; --ink:#0e1422; --bg:#070b12; --panel:#0e1628; --line:rgba(255,255,255,.08);
+      --text:#e9f3ff; --muted:#c6d6ea; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --radius:16px;
+      --shadow:0 20px 40px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.04);
+      --gradient: radial-gradient(900px 540px at 15% 15%, rgba(42,167,255,.18), transparent 60%),
+                  radial-gradient(720px 420px at 85% 10%, rgba(15,124,211,.20), transparent 60%),
+                  linear-gradient(180deg, #060a12 0%, #0a0f1a 100%);
+      --card: linear-gradient(180deg, rgba(18,28,48,.72), rgba(9,14,27,.78));
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--gradient);color:var(--text)}
+    a{color:#bfe3ff;text-decoration:none;font-weight:800}
+    a:hover{text-decoration:underline}
+
+    /* Layout */
+    header{position:sticky;top:0;z-index:20;background:rgba(10,16,28,.75);backdrop-filter:saturate(160%) blur(8px);border-bottom:1px solid var(--line)}
+    .bar{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:12px;height:64px;padding:0 16px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(42,167,255,.45))}
+    .spacer{flex:1}
+    .btn{appearance:none;border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--blue-2),var(--blue));color:#001221;box-shadow:0 10px 20px rgba(42,167,255,.25)}
+    .btn-ghost{background:rgba(255,255,255,.04);color:#d8e9ff;border:1px solid var(--line)}
+
+    main{max-width:1280px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 340px;gap:16px}
+    @media (max-width:1060px){main{grid-template-columns:1fr}}
+
+    /* Stepper */
+    .wizard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:0}
+    .steps{display:flex;gap:12px;overflow:auto;padding:12px;border-bottom:1px solid var(--line)}
+    .step{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);white-space:nowrap}
+    .step[aria-current="step"], .step.done{border-color:var(--blue);}
+    .step .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#0b1426;border:2px solid var(--blue);color:#bfe3ff}
+    .step.done .dot{background:linear-gradient(90deg,var(--blue-2),var(--blue));color:#001221}
+
+    .progress{height:4px;background:rgba(255,255,255,.08);position:relative}
+    .bar{position:absolute;inset:0 0 0 0;width:0;background:linear-gradient(90deg,var(--blue-2),var(--blue));transition:width .35s ease}
+
+    /* Panels */
+    .panel{padding:16px;display:none}
+    .panel.active{display:block;animation:fade .25s ease}
+    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+    /* Form controls */
+    form{display:grid;gap:12px}
+    .grid{display:grid;gap:12px}
+    .cols-2{grid-template-columns:1fr 1fr}
+    @media (max-width:680px){.cols-2{grid-template-columns:1fr}}
+    label{font-weight:800}
+    .field{position:relative;margin-top:6px}
+    input, select, textarea{width:100%;background:#0b1426;border:1px solid var(--line);color:#e8f3ff;padding:12px;border-radius:12px;font-size:1rem}
+    input::placeholder, textarea::placeholder{color:#a8bfdc}
+    input:focus, select:focus, textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(42,167,255,.24)}
+
+    .hint{font-size:.9rem;color:#cfe0f7;opacity:.9}
+    .note{padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+    .ok{color:var(--ok)} .warn{color:var(--warn)} .err{color:var(--err)}
+
+    .actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+    /* Checklist / Info rail */
+    .rail{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;height:max-content;position:sticky;top:86px}
+    .rail h4{margin:6px 0 8px}
+    .tick{list-style:none;display:grid;gap:6px;padding-left:0}
+    .tick li{display:flex;gap:8px;align-items:flex-start}
+
+    /* Dropzone */
+    .drop{border:2px dashed var(--blue);border-radius:14px;padding:16px;text-align:center}
+    .drop.drag{background:rgba(42,167,255,.08)}
+    .file-list{display:grid;gap:8px}
+    .file{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+
+    /* Review table */
+    .kv{display:grid;grid-template-columns:220px 1fr;gap:8px}
+    @media (max-width:680px){.kv{grid-template-columns:1fr}}
+
+    footer{margin:14px 0 20px;color:#bcd6f3;font-size:.9rem;text-align:center}
+
+    :is(button,a,select,input,textarea):focus{outline:none;box-shadow:0 0 0 3px rgba(42,167,255,.25);border-color:var(--blue)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand"><img src="logo.png" alt="DTEF logo" /><strong>DTEF</strong> <span class="hint" style="margin-left:6px">Start Application</span></div>
+      <div class="spacer"></div>
+      <button id="saveDraft" class="btn btn-ghost" title="Save a draft locally">Save draft</button>
+      <a href="dashboard.html" class="btn btn-ghost">Back to Dashboard</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="wizard" aria-label="Application wizard">
+      <nav class="steps" aria-label="Steps">
+        <div class="step" data-step="1" aria-current="step"><div class="dot">1</div> Applicant</div>
+        <div class="step" data-step="2"><div class="dot">2</div> Programme</div>
+        <div class="step" data-step="3"><div class="dot">3</div> Results</div>
+        <div class="step" data-step="4"><div class="dot">4</div> Documents</div>
+        <div class="step" data-step="5"><div class="dot">5</div> Review & Submit</div>
+      </nav>
+      <div class="progress" aria-hidden="true"><div id="bar" class="bar"></div></div>
+
+      <!-- Panels -->
+      <form id="appForm" novalidate>
+        <!-- 1. Applicant -->
+        <div class="panel active" data-panel="1" role="region" aria-labelledby="p1h">
+          <h2 id="p1h">Applicant details</h2>
+          <p class="hint">Enter your personal and contact information. If you belong to OVC/RAC/SEN categories, indicate below.</p>
+          <div class="grid cols-2">
+            <div>
+              <label for="first">First name</label>
+              <div class="field"><input id="first" name="first" placeholder="Naledi" required autocomplete="given-name" /></div>
+            </div>
+            <div>
+              <label for="last">Last name</label>
+              <div class="field"><input id="last" name="last" placeholder="Moyo" required autocomplete="family-name" /></div>
+            </div>
+            <div>
+              <label for="omang">Omang / National ID</label>
+              <div class="field"><input id="omang" name="omang" placeholder="e.g., 123456789" required inputmode="numeric" /></div>
+            </div>
+            <div>
+              <label for="dob">Date of birth</label>
+              <div class="field"><input id="dob" name="dob" type="date" required /></div>
+            </div>
+            <div>
+              <label for="email">Email</label>
+              <div class="field"><input id="email" name="email" type="email" placeholder="you@example.com" required autocomplete="email" /></div>
+            </div>
+            <div>
+              <label for="phone">Phone</label>
+              <div class="field"><input id="phone" name="phone" placeholder="+267 7x xxx xxx" required inputmode="tel" /></div>
+            </div>
+            <div class="colspan">
+              <label for="address">Physical address</label>
+              <div class="field"><textarea id="address" name="address" rows="2" placeholder="Village/City, Plot/House No., Ward/Locality" required></textarea></div>
+            </div>
+          </div>
+
+          <div class="note" style="margin-top:6px">
+            <label class="hint"><input id="ovc" type="checkbox" /> OVC</label>
+            <label class="hint" style="margin-left:10px"><input id="rac" type="checkbox" /> RAC</label>
+            <label class="hint" style="margin-left:10px"><input id="sen" type="checkbox" /> SEN</label>
+            <div class="hint" style="margin-top:6px">If you select any, ensure your status is confirmed with the relevant administrative office before applying.</div>
+          </div>
+
+          <div class="actions">
+            <span></span>
+            <button class="btn btn-primary next" data-next="2" type="button">Continue</button>
+          </div>
+        </div>
+
+        <!-- 2. Programme -->
+        <div class="panel" data-panel="2" role="region" aria-labelledby="p2h">
+          <h2 id="p2h">Programme & institution</h2>
+          <p class="hint">You may submit up to 3 choices. Ensure the programme and institution are accredited.</p>
+
+          <div id="choices"></div>
+          <button id="addChoice" type="button" class="btn btn-ghost">+ Add another choice</button>
+
+          <div class="grid cols-2" style="margin-top:8px">
+            <div>
+              <label for="studyRegion">Study region</label>
+              <div class="field">
+                <select id="studyRegion" required>
+                  <option value="">Select</option>
+                  <option>Local (Botswana)</option>
+                  <option>International</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="startDate">Intended start date</label>
+              <div class="field"><input id="startDate" type="date" required /></div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-ghost prev" data-prev="1" type="button">Back</button>
+            <button class="btn btn-primary next" data-next="3" type="button">Continue</button>
+          </div>
+        </div>
+
+        <!-- 3. Results / Eligibility -->
+        <div class="panel" data-panel="3" role="region" aria-labelledby="p3h">
+          <h2 id="p3h">Academic results & eligibility</h2>
+          <p class="hint">Enter your BGCSE (or equivalent) points. The minimum is 36 for mainstream and 31 for OVC/RAC/SEN applicants.</p>
+
+          <div class="grid cols-2">
+            <div>
+              <label for="points">BGCSE / Equivalent points</label>
+              <div class="field"><input id="points" inputmode="numeric" placeholder="e.g., 40" required /></div>
+              <div class="hint">If you upgraded, you must still meet the minimum cut‑off.</div>
+            </div>
+            <div>
+              <label for="upgraded">Did you upgrade results?</label>
+              <div class="field">
+                <select id="upgraded" required>
+                  <option value="">Select</option>
+                  <option>No</option>
+                  <option>Yes</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="eligMsg" class="note" style="margin-top:8px"></div>
+
+          <div class="actions">
+            <button class="btn btn-ghost prev" data-prev="2" type="button">Back</button>
+            <button class="btn btn-primary next" data-next="4" type="button">Continue</button>
+          </div>
+        </div>
+
+        <!-- 4. Documents -->
+        <div class="panel" data-panel="4" role="region" aria-labelledby="p4h">
+          <h2 id="p4h">Upload documents</h2>
+          <p class="hint">Accepted: PDF, JPG, PNG (max 5MB each). Upload clear scans.</p>
+
+          <div class="grid cols-2">
+            <div>
+              <label>Statement of Results / BGCSE</label>
+              <div class="field"><input id="fResults" type="file" accept=".pdf,.jpg,.jpeg,.png" required /></div>
+            </div>
+            <div>
+              <label>Omang (ID) or Birth Certificate</label>
+              <div class="field"><input id="fId" type="file" accept=".pdf,.jpg,.jpeg,.png" required /></div>
+            </div>
+            <div>
+              <label>Admission Letter (programme & duration)</label>
+              <div class="field"><input id="fAdmission" type="file" accept=".pdf,.jpg,.jpeg,.png" required /></div>
+            </div>
+            <div>
+              <label>Affidavit (if names differ) / Surname change proof</label>
+              <div class="field"><input id="fAffidavit" type="file" accept=".pdf,.jpg,.jpeg,.png" /></div>
+            </div>
+          </div>
+
+          <div class="drop" id="drop" tabindex="0">Drop additional supporting files here or click to browse
+            <input id="moreFiles" type="file" hidden multiple accept=".pdf,.jpg,.jpeg,.png" />
+          </div>
+          <div id="fileList" class="file-list"></div>
+
+          <div class="actions">
+            <button class="btn btn-ghost prev" data-prev="3" type="button">Back</button>
+            <button class="btn btn-primary next" data-next="5" type="button">Continue</button>
+          </div>
+        </div>
+
+        <!-- 5. Review / Declaration -->
+        <div class="panel" data-panel="5" role="region" aria-labelledby="p5h">
+          <h2 id="p5h">Review & declaration</h2>
+          <p class="hint">Confirm the details below. You can go back to edit before submission.</p>
+
+          <div id="review" class="kv"></div>
+
+          <div class="note" style="margin-top:10px">
+            <label class="hint" style="display:block"><input id="decl1" type="checkbox" /> I declare that the information given is true and correct and I consent to verification.</label>
+            <label class="hint" style="display:block"><input id="decl2" type="checkbox" /> I understand that meeting minimum requirements and/or admission does not guarantee sponsorship.</label>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-ghost prev" data-prev="4" type="button">Back</button>
+            <button id="submitBtn" class="btn btn-primary" type="submit">Submit application</button>
+          </div>
+          <div id="submitStatus" class="hint" role="status" aria-live="polite" style="margin-top:8px"></div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Right rail: Checklist & Info -->
+    <aside class="rail" aria-label="Checklist & info">
+      <h4>Checklist</h4>
+      <ul class="tick" id="check">
+        <li><span>🧍</span> Applicant details completed</li>
+        <li><span>🏫</span> Programme choices captured</li>
+        <li><span>📊</span> Points entered & eligible</li>
+        <li><span>📎</span> Documents uploaded</li>
+        <li><span>✅</span> Declaration checked</li>
+      </ul>
+      <h4 style="margin-top:10px">Helpful notes</h4>
+      <div class="note">
+        <div>• Minimum cut‑off: 36 points (mainstream) / 31 points (OVC/RAC/SEN).</div>
+        <div>• You may save a draft and finish later (before the deadline).</div>
+        <div>• Only complete applications with all supporting documents can be considered.</div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>© 2025 Department of Tertiary Education Financing, Botswana.</footer>
+
+  <script>
+    // ===== Utilities =====
+    const $ = (s, p=document) => p.querySelector(s);
+    const $$ = (s, p=document) => Array.from(p.querySelectorAll(s));
+
+    // Progress bar calculation
+    const panels = $$('.panel');
+    const steps = $$('.step');
+    function setProgress(i){
+      const pct = (i-1)/(panels.length-1)*100; $('#bar').style.width = pct+'%';
+      steps.forEach((s,idx)=>{ s.toggleAttribute('aria-current', idx+1===i); s.classList.toggle('done', idx+1<i); s.querySelector('.dot').textContent = idx+1<i ? '✓' : (idx+1); })
+    }
+
+    function showPanel(i){ panels.forEach(p=>p.classList.remove('active')); $(`.panel[data-panel="${i}"]`).classList.add('active'); setProgress(i); updateChecklist(); window.scrollTo({top:0, behavior:'smooth'}); }
+
+    // Step buttons
+    $$('.next').forEach(b=> b.addEventListener('click', ()=>{ const i = +b.dataset.next; if(validate(i-1)) showPanel(i); }));
+    $$('.prev').forEach(b=> b.addEventListener('click', ()=> showPanel(+b.dataset.prev)));
+
+    // Wizard direct navigation (only to completed/active steps)
+    steps.forEach(s=> s.addEventListener('click', ()=>{ const i = +s.dataset.step; const active = +($('.panel.active').dataset.panel); if(i<=active || validate(active)) showPanel(i); }));
+
+    // ===== Dynamic programme choices (max 3) =====
+    const choices = $('#choices');
+    function addChoice(index){
+      const wrap = document.createElement('div');
+      wrap.className='note';
+      wrap.innerHTML = `
+        <div class="grid cols-2">
+          <div>
+            <label>Institution</label>
+            <div class="field"><input name="institution_${index}" placeholder="e.g., University of Botswana" required></div>
+          </div>
+          <div>
+            <label>Programme</label>
+            <div class="field"><input name="programme_${index}" placeholder="e.g., BSc Computer Science" required></div>
+          </div>
+          <div>
+            <label>Level</label>
+            <div class="field">
+              <select name="level_${index}" required>
+                <option value="">Select</option>
+                <option>Diploma</option>
+                <option>Degree</option>
+                <option>Postgraduate</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label>Duration (years)</label>
+            <div class="field"><input name="duration_${index}" inputmode="numeric" placeholder="4" required></div>
+          </div>
+        </div>
+      `;
+      choices.appendChild(wrap);
+    }
+    let choiceCount = 0; function ensureChoice(){ if(choiceCount===0) { addChoice(++choiceCount); } }
+    ensureChoice();
+    $('#addChoice').addEventListener('click', ()=>{ if(choiceCount<3){ addChoice(++choiceCount); } else { alert('You can only add up to 3 choices.'); } });
+
+    // ===== Eligibility logic (step 3) =====
+    function isAnySpecial(){ return $('#ovc').checked || $('#rac').checked || $('#sen').checked; }
+    function validateEligibility(){
+      const points = parseInt(($('#points').value||'').trim(),10);
+      if(isNaN(points)){ $('#eligMsg').innerHTML = '<span class="err">Enter your points.</span>'; return false; }
+      const min = isAnySpecial() ? 31 : 36;
+      const ok = points >= min;
+      $('#eligMsg').innerHTML = ok ? `<span class="ok">Eligible based on points (≥ ${min}).</span>` : `<span class="err">Points below minimum (${min}). You cannot proceed.</span>`;
+      return ok;
+    }
+    $('#points').addEventListener('input', validateEligibility);
+
+    // ===== Documents handling =====
+    function checkFile(input){
+      const f = input.files[0]; if(!f) return true;
+      const okType = /pdf|jpeg|jpg|png$/i.test(f.type) || /\.(pdf|jpe?g|png)$/i.test(f.name);
+      const okSize = f.size <= 5*1024*1024;
+      if(!okType){ alert('Only PDF/JPG/PNG allowed.'); input.value=''; return false; }
+      if(!okSize){ alert('File exceeds 5MB.'); input.value=''; return false; }
+      return true;
+    }
+    ['fResults','fId','fAdmission','fAffidavit'].forEach(id=> $("#"+id).addEventListener('change', e=> checkFile(e.target)));
+
+    // Additional files via dropzone
+    const drop = $('#drop'); const more = $('#moreFiles'); const list = $('#fileList');
+    function handleFiles(files){ Array.from(files).forEach(f=>{ if(f.size<=5*1024*1024){ const row = document.createElement('div'); row.className='file'; row.innerHTML=`<span>${f.name} • ${(f.size/1024).toFixed(1)} KB</span>`; list.appendChild(row);} }); }
+    drop.addEventListener('click', ()=> more.click());
+    drop.addEventListener('dragover', e=>{ e.preventDefault(); drop.classList.add('drag'); });
+    drop.addEventListener('dragleave', ()=> drop.classList.remove('drag'));
+    drop.addEventListener('drop', e=>{ e.preventDefault(); drop.classList.remove('drag'); handleFiles(e.dataTransfer.files); });
+    more.addEventListener('change', e=> handleFiles(e.target.files));
+
+    // ===== Validation per step =====
+    function requireFilled(sel, parent=document){
+      return $$(sel, parent).every(el=>{ if(el.hasAttribute('required')){ const v = (el.value||'').trim(); if(!v){ el.reportValidity?.(); el.focus(); return false; } } return true; });
+    }
+
+    function validate(step){
+      if(step===1){
+        if(!requireFilled('#first, #last, #omang, #dob, #email, #phone, #address')) return false;
+        return true;
+      }
+      if(step===2){
+        if(!requireFilled('#studyRegion, #startDate')) return false;
+        // Ensure each choice required fields are filled
+        for(const note of $$('#choices .note')){ if(!requireFilled('input, select', note)) return false; }
+        return true;
+      }
+      if(step===3){ return validateEligibility(); }
+      if(step===4){ if(!$('#fResults').files.length || !$('#fId').files.length || !$('#fAdmission').files.length){ alert('Please upload the required documents.'); return false; } return true; }
+      if(step===5){ if(!$('#decl1').checked || !$('#decl2').checked){ alert('You must accept the declarations to submit.'); return false; } return true; }
+      return true;
+    }
+
+    // ===== Checklist (rail) =====
+    function updateChecklist(){
+      const items = $('#check').children;
+      items[0].style.opacity = requireFilled('#first, #last, #omang, #dob, #email, #phone, #address')?1:.5;
+      const choicesOk = $$('#choices .note').length>0 && $$('#choices .note').every(n=> requireFilled('input, select', n));
+      items[1].style.opacity = choicesOk?1:.5;
+      items[2].style.opacity = validateEligibility()?1:.5;
+      const reqDocs = $('#fResults').files.length && $('#fId').files.length && $('#fAdmission').files.length;
+      items[3].style.opacity = reqDocs?1:.5;
+      items[4].style.opacity = ($('#decl1').checked && $('#decl2').checked)?1:.5;
+    }
+    document.addEventListener('input', updateChecklist);
+
+    // ===== Save draft (local only for demo) =====
+    const STORAGE_KEY = 'dtef_application';
+    function serialize(){
+      const data = {
+        first:$('#first').value,last:$('#last').value,omang:$('#omang').value,dob:$('#dob').value,email:$('#email').value,phone:$('#phone').value,address:$('#address').value,
+        flags:{ovc:$('#ovc').checked,rac:$('#rac').checked,sen:$('#sen').checked},
+        studyRegion:$('#studyRegion').value,startDate:$('#startDate').value,
+        choices: $$('#choices .note').map((n,i)=>({
+          institution:n.querySelector(`[name="institution_${i+1}"]`)?.value||'',
+          programme:n.querySelector(`[name="programme_${i+1}"]`)?.value||'',
+          level:n.querySelector(`[name="level_${i+1}"]`)?.value||'',
+          duration:n.querySelector(`[name="duration_${i+1}"]`)?.value||''
+        })),
+        points:$('#points').value, upgraded:$('#upgraded').value
+      };
+      return data;
+    }
+    function hydrate(data){ if(!data) return; $('#first').value=data.first||''; $('#last').value=data.last||''; $('#omang').value=data.omang||''; $('#dob').value=data.dob||''; $('#email').value=data.email||''; $('#phone').value=data.phone||''; $('#address').value=data.address||''; $('#ovc').checked=data.flags?.ovc||false; $('#rac').checked=data.flags?.rac||false; $('#sen').checked=data.flags?.sen||false; $('#studyRegion').value=data.studyRegion||''; $('#startDate').value=data.startDate||''; choices.innerHTML=''; choiceCount=0; (data.choices||[]).forEach(()=> addChoice(++choiceCount)); if(choiceCount===0) addChoice(++choiceCount); (data.choices||[]).forEach((c,i)=>{ choices.querySelector(`[name="institution_${i+1}"]`).value=c.institution||''; choices.querySelector(`[name="programme_${i+1}"]`).value=c.programme||''; choices.querySelector(`[name="level_${i+1}"]`).value=c.level||''; choices.querySelector(`[name="duration_${i+1}"]`).value=c.duration||''; }); $('#points').value=data.points||''; $('#upgraded').value=data.upgraded||''; updateChecklist(); }
+
+    $('#saveDraft').addEventListener('click', ()=>{ localStorage.setItem(STORAGE_KEY, JSON.stringify(serialize())); alert('Draft saved on this device.'); });
+    window.addEventListener('load', ()=>{ const data = JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'); hydrate(data); setProgress(1); });
+
+    // ===== Review step =====
+    function buildReview(){
+      const d = serialize();
+      const lines = [
+        ['First name', d.first], ['Last name', d.last], ['Omang', d.omang], ['DOB', d.dob], ['Email', d.email], ['Phone', d.phone], ['Address', d.address],
+        ['Special Category', Object.entries(d.flags).filter(([k,v])=>v).map(([k])=>k.toUpperCase()).join(', ') || '—'],
+        ['Study Region', d.studyRegion], ['Start date', d.startDate], ['Points', d.points + (d.upgraded==='Yes'?' (upgraded)':'')]
+      ];
+      d.choices.forEach((c,i)=>{ lines.push([`Choice ${i+1} — Institution`, c.institution]); lines.push([`Choice ${i+1} — Programme`, c.programme]); lines.push([`Choice ${i+1} — Level`, c.level]); lines.push([`Choice ${i+1} — Duration (years)`, c.duration]); });
+      const review = $('#review'); review.innerHTML='';
+      lines.forEach(([k,v])=>{ const row = document.createElement('div'); row.className='note'; row.style.display='grid'; row.style.gridTemplateColumns='220px 1fr'; row.style.gap='8px'; row.innerHTML=`<div style="opacity:.9">${k}</div><div><strong>${v||'—'}</strong></div>`; review.appendChild(row); })
+    }
+
+    // Move to Review ensures refresh
+    $('[data-next="5"]').addEventListener('click', ()=>{ if(validate(4)){ buildReview(); showPanel(5); } });
+
+    // ===== Submit (demo) =====
+    $('#appForm').addEventListener('submit', (e)=>{
+      e.preventDefault(); if(!validate(5)) return;
+      const btn = $('#submitBtn'); const status = $('#submitStatus');
+      btn.disabled = true; btn.textContent = 'Submitting…'; status.textContent = 'Sending your application…';
+      // TODO: Replace with real API call
+      setTimeout(()=>{
+        const ref = 'DTEF-' + new Date().getFullYear() + '-' + Math.floor(Math.random()*900+100);
+        status.innerHTML = `<span class="ok">Submitted successfully.</span> Reference: <strong>${ref}</strong>. Check your email for confirmation.`;
+        btn.textContent = 'Submitted';
+        // localStorage.removeItem(STORAGE_KEY); // uncomment to clear draft after submit
+      }, 1200);
+    });
+  </script>
+</body>
+</html>

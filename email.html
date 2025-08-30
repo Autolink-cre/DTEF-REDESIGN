@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verify your account — DTEF</title>
+  <meta name="description" content="Verify your email or enter the one-time password (OTP) to activate your DTEF account." />
+  <style>
+    /* ===== DTEF Email/OTP Verification — Internal CSS ===== */
+    :root{
+      --blue:#2aa7ff; --blue-2:#0f7cd3; --bg:#070b12; --panel:#0d1526; --line:rgba(255,255,255,.08);
+      --text:#e9f3ff; --muted:#c6d6ea; --error:#ef4444; --ok:#22c55e; --warn:#f59e0b; --radius:16px;
+      --shadow:0 20px 40px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.04);
+      --gradient: radial-gradient(900px 540px at 15% 15%, rgba(42,167,255,.18), transparent 60%),
+                  radial-gradient(720px 420px at 85% 10%, rgba(15,124,211,.20), transparent 60%),
+                  linear-gradient(180deg, #060a12 0%, #0a0f1a 100%);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--gradient);color:var(--text)}
+
+    .wrap{min-height:100dvh;display:grid;place-items:center;padding:18px}
+    .card{width:100%;max-width:560px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+    .brand img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 0 16px rgba(42,167,255,.45))}
+    h1{font-size:clamp(22px,2.2vw,28px);margin:.2rem 0 .4rem;font-weight:900}
+    .sub{color:var(--muted)}
+
+    .notice{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+
+    .otp{display:flex;gap:10px;justify-content:center;margin:16px 0}
+    .otp input{width:52px;height:58px;text-align:center;font-size:1.4rem;border-radius:12px;border:1px solid var(--line);background:#0b1426;color:#e8f3ff}
+    .otp input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(42,167,255,.2)}
+    @media (max-width:480px){.otp input{width:44px;height:52px}}
+
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .btn{appearance:none;border:0;border-radius:12px;padding:12px 14px;font-weight:800;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--blue-2),var(--blue));color:#001221;box-shadow:0 10px 20px rgba(42,167,255,.25)}
+    .btn-ghost{background:rgba(255,255,255,.04);color:#d8e9ff;border:1px solid var(--line)}
+    .btn-ghost[disabled]{opacity:.6;cursor:not-allowed}
+
+    .muted{color:var(--muted)}
+    .link{color:#bfe3ff;text-decoration:none;font-weight:800}
+    .link:hover{text-decoration:underline}
+
+    .status{margin-top:10px;font-size:.95rem}
+    .status.ok{color:var(--ok)}
+    .status.err{color:var(--error)}
+
+    .timer{font-variant-numeric:tabular-nums}
+
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card" role="region" aria-labelledby="verifyHeading">
+      <div class="brand"><img src="logo.png" alt="DTEF logo" /><strong>DTEF</strong></div>
+      <h1 id="verifyHeading">Verify your account</h1>
+      <p class="sub">We've sent a verification message. If you received a <strong>link</strong>, simply open it. If you received an <strong>OTP code</strong>, enter it below.</p>
+
+      <!-- Email link notice -->
+      <div id="linkNotice" class="notice" hidden>
+        <div aria-hidden="true">🔗</div>
+        <div>
+          <strong>Email link detected.</strong>
+          <div class="muted">We're verifying your token now. This only takes a moment…</div>
+        </div>
+      </div>
+
+      <!-- OTP Entry -->
+      <form id="otpForm" novalidate aria-label="OTP verification">
+        <label class="sr-only" for="otp1">One-time password</label>
+        <div class="otp" id="otpGroup">
+          <input id="otp1" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 1" autocomplete="one-time-code" required />
+          <input id="otp2" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 2" required />
+          <input id="otp3" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 3" required />
+          <input id="otp4" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 4" required />
+          <input id="otp5" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 5" required />
+          <input id="otp6" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 6" required />
+        </div>
+
+        <div class="row">
+          <button id="submitBtn" class="btn btn-primary" type="submit">Verify OTP</button>
+          <button id="resendBtn" class="btn btn-ghost" type="button" disabled>Resend OTP <span class="timer" id="timer">(00:30)</span></button>
+        </div>
+
+        <p class="muted" style="margin-top:10px">Didn't receive it? Check spam, or <a class="link" href="#" id="changeContact">update email/phone</a>.</p>
+      </form>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+
+      <p class="muted" style="margin-top:18px">Already verified? <a class="link" href="login.html">Go to sign in</a>.</p>
+    </section>
+  </div>
+
+  <script>
+    // Helper: parse query params
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    const statusEl = document.getElementById('status');
+    const linkNotice = document.getElementById('linkNotice');
+
+    // If a token is present, auto-verify (email link flow)
+    if(token){
+      linkNotice.hidden = false;
+      // TODO: replace URL with your backend endpoint
+      fakeFetch('/api/auth/verify-email?token='+encodeURIComponent(token))
+        .then(()=>{
+          statusEl.className = 'status ok';
+          statusEl.textContent = 'Email verified. Redirecting to your dashboard…';
+          setTimeout(()=>window.location.href='dashboard.html', 1200);
+        })
+        .catch(err=>{
+          statusEl.className = 'status err';
+          statusEl.textContent = 'Verification link is invalid or expired. You can request a new one below.';
+          document.getElementById('resendBtn').disabled = false; // allow resend when link fails
+        });
+    }
+
+    // OTP UI: auto-advance focus, backspace, paste support
+    const inputs = Array.from(document.querySelectorAll('#otpGroup input'));
+    inputs.forEach((inp, idx)=>{
+      inp.addEventListener('input', (e)=>{
+        e.target.value = e.target.value.replace(/\D/g,'').slice(0,1);
+        if(e.target.value && idx < inputs.length-1) inputs[idx+1].focus();
+      });
+      inp.addEventListener('keydown', (e)=>{
+        if(e.key==='Backspace' && !inp.value && idx>0){ inputs[idx-1].focus(); }
+      });
+    });
+    // Paste full code
+    document.getElementById('otpGroup').addEventListener('paste', (e)=>{
+      const txt = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0,inputs.length);
+      if(txt){ e.preventDefault(); inputs.forEach((i,k)=>i.value = txt[k]||''); inputs[Math.min(txt.length, inputs.length)-1].focus(); }
+    });
+
+    // Countdown for resend (30s), limited attempts
+    let seconds = 30, attempts = 0, maxAttempts = 5; // adjust as needed
+    const timerEl = document.getElementById('timer');
+    const resendBtn = document.getElementById('resendBtn');
+    const iv = setInterval(()=>{
+      if(seconds>0){ seconds--; timerEl.textContent = '('+fmt(seconds)+')'; }
+      if(seconds===0){ resendBtn.disabled = false; timerEl.textContent = ''; clearInterval(iv); }
+    },1000);
+    function fmt(s){ return '00:'+String(s).padStart(2,'0'); }
+
+    resendBtn.addEventListener('click', ()=>{
+      resendBtn.disabled = true; seconds = 30; timerEl.textContent = '(00:30)';
+      // TODO: replace with real endpoint call
+      fakeFetch('/api/auth/resend-otp', {method:'POST'})
+        .then(()=>{ statusEl.className='status ok'; statusEl.textContent='A new OTP has been sent.'; })
+        .catch(()=>{ statusEl.className='status err'; statusEl.textContent='Could not resend OTP. Try again later.'; });
+      // restart timer
+      const iv2 = setInterval(()=>{
+        if(seconds>0){ seconds--; timerEl.textContent = '('+fmt(seconds)+')'; }
+        if(seconds===0){ resendBtn.disabled = false; timerEl.textContent = ''; clearInterval(iv2); }
+      },1000);
+    });
+
+    // Submit OTP
+    document.getElementById('otpForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      if(attempts >= maxAttempts){ statusEl.className='status err'; statusEl.textContent='Too many attempts. Please wait or request a new OTP.'; return; }
+      const code = inputs.map(i=>i.value).join('');
+      if(code.length !== inputs.length){ statusEl.className='status err'; statusEl.textContent='Enter the 6‑digit code.'; return; }
+      attempts++;
+      // TODO: replace with real backend call
+      fakeFetch('/api/auth/verify-otp', {method:'POST', body:JSON.stringify({code})})
+        .then(()=>{
+          statusEl.className='status ok'; statusEl.textContent='OTP verified. Redirecting…';
+          setTimeout(()=>window.location.href='dashboard.html', 900);
+        })
+        .catch(()=>{
+          statusEl.className='status err'; statusEl.textContent='Invalid or expired code. '+(maxAttempts-attempts)+' attempt(s) left.';
+        });
+    });
+
+    // Change contact (placeholder)
+    document.getElementById('changeContact').addEventListener('click', (e)=>{
+      e.preventDefault();
+      alert('Route the user to a small form to update email/phone, then trigger resend.');
+    });
+
+    // ---- Demo-only fake network function (replace with fetch to your API) ----
+    function fakeFetch(url, opts){
+      return new Promise((resolve,reject)=>{
+        setTimeout(()=>{
+          // Simulate 80% success for demo
+          Math.random() < 0.8 ? resolve({ok:true}) : reject(new Error('fail'))
+        }, 600);
+      });
+    }
+  </script>
+</body>
+</html>

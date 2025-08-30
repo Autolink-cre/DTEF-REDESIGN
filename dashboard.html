@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DTEF Dashboard</title>
+  <meta name="description" content="User dashboard for the Department of Tertiary Education Financing (DTEF) portal." />
+  <style>
+    /* ===== DTEF Dashboard — Internal CSS (Figma‑style) ===== */
+    :root{
+      --blue:#2aa7ff; --blue-2:#0f7cd3; --ink:#0e1422; --bg:#070b12; --panel:#0e1628; --line:rgba(255,255,255,.08);
+      --text:#e9f3ff; --muted:#c6d6ea; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --radius:16px;
+      --shadow:0 20px 40px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.04);
+      --gradient: radial-gradient(900px 540px at 15% 15%, rgba(42,167,255,.18), transparent 60%),
+                  radial-gradient(720px 420px at 85% 10%, rgba(15,124,211,.20), transparent 60%),
+                  linear-gradient(180deg, #060a12 0%, #0a0f1a 100%);
+      --card: linear-gradient(180deg, rgba(18,28,48,.7), rgba(9,14,27,.7));
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--gradient);color:var(--text)}
+
+    a{color:#bfe3ff;text-decoration:none;font-weight:800}
+    a:hover{text-decoration:underline}
+
+    /* Layout */
+    .app{min-height:100dvh;display:grid;grid-template-columns:260px 1fr;grid-template-rows:64px 1fr;grid-template-areas:
+      "header header"
+      "sidebar main"}
+    @media (max-width:980px){.app{grid-template-columns:1fr;grid-template-rows:64px auto 1fr;grid-template-areas:
+      "header" "sidebar" "main"}}
+
+    /* Header */
+    header{grid-area:header;position:sticky;top:0;background:rgba(10,16,28,.75);backdrop-filter:saturate(160%) blur(8px);border-bottom:1px solid var(--line);z-index:10}
+    .bar{height:64px;max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:0 16px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(42,167,255,.45))}
+    .brand b{letter-spacing:.3px}
+    .spacer{flex:1}
+    .controls{display:flex;align-items:center;gap:10px}
+    .lang,.theme,.menu{appearance:none;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04);color:#d8e9ff;padding:8px 10px;cursor:pointer}
+    .avatar{width:36px;height:36px;border-radius:50%;background:#123;display:grid;place-items:center;font-weight:900}
+
+    /* Sidebar */
+    aside{grid-area:sidebar;background:rgba(10,16,28,.6);border-right:1px solid var(--line)}
+    .side{position:sticky;top:64px;max-height:calc(100dvh - 64px);overflow:auto;padding:14px}
+    .side h4{margin:6px 8px 10px;color:#cfe6ff;opacity:.9}
+    .nav{display:grid;gap:6px}
+    .nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:transparent;border:1px solid transparent}
+    .nav a[aria-current="page"], .nav a:hover{background:rgba(255,255,255,.04);border-color:var(--line)}
+    .collapse{display:none}
+    @media (max-width:980px){.collapse{display:inline-flex}.side{display:none}.side.open{display:block}}
+
+    /* Main */
+    main{grid-area:main;padding:16px}
+    .container{max-width:1400px;margin:0 auto;display:grid;gap:16px}
+
+    /* Cards */
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+    .card h3{margin:0 0 8px}
+
+    /* Grid */
+    .grid{display:grid;gap:16px}
+    .cols-12{grid-template-columns:repeat(12,1fr)}
+    .col-span-3{grid-column:span 3}
+    .col-span-4{grid-column:span 4}
+    .col-span-5{grid-column:span 5}
+    .col-span-6{grid-column:span 6}
+    .col-span-7{grid-column:span 7}
+    .col-span-12{grid-column:span 12}
+    @media (max-width:1100px){.col-span-3,.col-span-4,.col-span-5,.col-span-6,.col-span-7{grid-column:span 12}}
+
+    /* Profile Card */
+    .profile{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+    .pfp{width:84px;height:84px;border-radius:50%;border:3px solid var(--blue);background:#123;display:grid;place-items:center;font-weight:900}
+    .meta small{color:#cfe0f7;opacity:.85}
+    .tag{display:inline-block;margin-top:6px;padding:6px 10px;border:1px solid var(--blue);border-radius:999px;color:#bfe3ff}
+
+    /* Stats */
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .stat{padding:14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+    .stat b{font-size:1.4rem}
+
+    /* Tracker */
+    .steps{display:grid;gap:12px}
+    .step{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+    .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#0b1426;border:2px solid var(--blue)}
+    .done .dot{background:linear-gradient(90deg,var(--blue-2),var(--blue));color:#001221}
+    .step small{color:#cfe0f7;opacity:.85}
+
+    /* Notifications */
+    .feed{max-height:260px;overflow:auto;display:grid;gap:10px}
+    .note{padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+
+    /* Uploads */
+    .drop{border:2px dashed var(--blue);border-radius:14px;padding:14px;text-align:center}
+    .drop.drag{background:rgba(42,167,255,.08)}
+
+    /* Quick actions */
+    .actions{display:flex;flex-wrap:wrap;gap:10px}
+    .btn{appearance:none;border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--blue-2),var(--blue));color:#001221;box-shadow:0 10px 20px rgba(42,167,255,.25)}
+    .btn-ghost{background:rgba(255,255,255,.04);color:#d8e9ff;border:1px solid var(--line)}
+
+    /* Footer */
+    footer{margin:8px 0 20px;color:#bcd6f3;font-size:.9rem;text-align:center}
+
+    /* Focus ring */
+    :is(button,a,select,input):focus{outline:none;box-shadow:0 0 0 3px rgba(42,167,255,.25);border-color:var(--blue)}
+      /* ===== Chatbot (Tlou) Widget ===== */
+    .chat-launcher{position:fixed;right:20px;bottom:20px;width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;z-index:1000;display:grid;place-items:center;background:linear-gradient(90deg,var(--blue-2),var(--blue));color:#001221;box-shadow:0 12px 24px rgba(0,0,0,.35)}
+    .chat-launcher:hover{transform:translateY(-1px)}
+    .chat-panel{position:fixed;right:20px;bottom:90px;width:min(360px,92vw);max-height:72vh;display:none;flex-direction:column;z-index:1000;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.04);backdrop-filter:saturate(160%) blur(8px)}
+    .chat-panel.open{display:flex}
+    .chat-header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
+    .chat-title{display:flex;align-items:center;gap:8px;font-weight:900}
+    .chat-title .emoji{filter:drop-shadow(0 0 10px rgba(42,167,255,.45))}
+    .chat-messages{padding:12px;display:grid;gap:10px;overflow-y:auto;scroll-behavior:smooth}
+    .bubble{max-width:85%;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+    .bubble.user{justify-self:end;background:linear-gradient(90deg,var(--blue-2),var(--blue));color:#001221;border-color:transparent;border-bottom-right-radius:4px}
+    .bubble.bot{justify-self:start;border-bottom-left-radius:4px}
+    .typing{display:inline-grid;grid-auto-flow:column;gap:4px}
+    .typing i{width:6px;height:6px;border-radius:50%;background:#bcd6f3;opacity:.6;animation:blink 1.2s infinite}
+    .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+    @keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
+    .chat-suggests{display:flex;gap:8px;flex-wrap:wrap;padding:0 12px 8px}
+    .chip{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line);cursor:pointer}
+    .chip:hover{background:rgba(255,255,255,.07)}
+    .chat-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+    .chat-input{flex:1;min-height:40px;max-height:96px;resize:none;border-radius:12px;border:1px solid var(--line);background:#0b1426;color:#e8f3ff;padding:10px}
+    .chat-send{white-space:nowrap}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header>
+      <div class="bar">
+        <button id="collapse" class="collapse theme" aria-controls="sidebar" aria-expanded="false" title="Toggle menu">☰</button>
+        <div class="brand">
+          <img src="logo.png" alt="DTEF logo" />
+          <b>DTEF</b>
+        </div>
+        <div class="spacer"></div>
+        <select id="lang" class="lang" aria-label="Language">
+          <option value="en">English</option>
+          <option value="st">Setswana</option>
+        </select>
+        <button id="theme" class="theme" aria-pressed="false">Dark</button>
+        <div class="avatar" aria-label="User menu" title="Account">TM</div>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+      <div class="side">
+        <h4>Navigation</h4>
+        <nav class="nav" aria-label="Primary">
+          <a href="#" aria-current="page">🏠 Dashboard</a>
+          <a href="#apply">📝 Apply</a>
+          <a href="#eligibility">✔ Eligibility</a>
+          <a href="#docs">📎 Documents</a>
+          <a href="#notices">🔔 Notices</a>
+          <a href="#help">🐘 Tlou Bot</a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main>
+      <div class="container grid cols-12">
+        <!-- Profile -->
+        <section class="card col-span-5 profile" aria-label="Profile">
+          <div class="pfp" aria-hidden="true">TM</div>
+          <div class="meta">
+            <h3 id="welcome">Dumela, Tapiwa!</h3>
+            <small>Omang: <span id="omang">000000000</span> • Email: <span id="email">you@example.com</span></small>
+            <div class="tag">Student</div>
+          </div>
+          <div style="justify-self:end">
+            <button class="btn btn-ghost" id="editProfile">Edit</button>
+          </div>
+        </section>
+
+        <!-- Stats -->
+        <section class="card col-span-7" aria-label="Overview">
+          <h3>Overview</h3>
+          <div class="stats" style="margin-top:8px">
+            <div class="stat"><div>Applications Submitted</div><b id="stat-sub">0</b></div>
+            <div class="stat"><div>Funding Status</div><b id="stat-fund">—</b></div>
+            <div class="stat"><div>Upcoming Deadline</div><b id="stat-dead">—</b></div>
+          </div>
+        </section>
+
+        <!-- Tracker -->
+        <section class="card col-span-6" aria-label="Application tracker">
+          <h3>Application Tracker</h3>
+          <div class="steps" id="tracker" style="margin-top:8px">
+            <!-- Steps injected via JS -->
+          </div>
+        </section>
+
+        <!-- Notifications -->
+        <section class="card col-span-6" aria-label="Notifications">
+          <h3>Notifications</h3>
+          <div id="feed" class="feed" aria-live="polite"></div>
+        </section>
+
+        <!-- Documents / Upload -->
+        <section id="docs" class="card col-span-7" aria-label="Documents">
+          <h3>Documents</h3>
+          <p class="muted">Upload admission letters, transcripts, Omang, proof of income, etc.</p>
+          <div id="drop" class="drop" tabindex="0" aria-label="Drop files here or use the button">Drop files here or click to upload</div>
+          <input id="file" type="file" multiple hidden />
+          <ul id="files" class="grid" style="margin-top:10px"></ul>
+        </section>
+
+        <!-- Quick actions -->
+        <section class="card col-span-5" aria-label="Quick actions">
+          <h3>Quick Actions</h3>
+          <div class="actions" style="margin-top:8px">
+            <button class="btn btn-primary" id="startApp">Start new application</button>
+            <button class="btn btn-ghost" id="resumeApp">Resume application</button>
+            <button class="btn btn-ghost" id="checkElig">Check eligibility</button>
+          </div>
+        </section>
+
+        <!-- Notices -->
+        <section id="notices" class="card col-span-12" aria-label="Notices & announcements">
+          <h3>Notices & Announcements</h3>
+          <ul id="notelist" class="grid" style="margin-top:8px"></ul>
+        </section>
+
+        <footer class="col-span-12">© 2025 Department of Tertiary Education Financing, Botswana.</footer>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ===== Session guard (demo): redirect to login if no token =====
+    (function(){
+      const token = localStorage.getItem('dtef_token');
+      if(!token){ /* window.location.href = 'login.html'; */ }
+    })();
+
+    // ===== Theme toggle =====
+    const themeBtn = document.getElementById('theme');
+    let dark = true;
+    themeBtn.addEventListener('click',()=>{
+      dark = !dark; themeBtn.textContent = dark ? 'Dark' : 'Light';
+      document.body.style.background = dark ? getComputedStyle(document.documentElement).getPropertyValue('--gradient') : '#f5f8ff';
+      document.querySelectorAll('.card').forEach(c=>{
+        c.style.background = dark ? 'var(--card)' : '#ffffff';
+        c.style.color = dark ? 'var(--text)' : '#0b1426';
+        c.style.borderColor = dark ? 'var(--line)' : 'rgba(0,0,0,.08)';
+      });
+    });
+
+    // ===== Sidebar collapse (mobile) =====
+    const collapse = document.getElementById('collapse');
+    const side = document.querySelector('.side');
+    collapse?.addEventListener('click',()=>{
+      const open = side.classList.toggle('open');
+      collapse.setAttribute('aria-expanded', String(open));
+    });
+
+    // ===== Mock user/profile =====
+    const user = { name:'Tapiwa Moffat', omang:'123456789', email:'tapiwa@example.com' };
+    document.getElementById('welcome').textContent = `Dumela, ${user.name}!`;
+    document.getElementById('omang').textContent = user.omang;
+    document.getElementById('email').textContent = user.email;
+
+    // ===== Overview stats =====
+    document.getElementById('stat-sub').textContent = '2';
+    document.getElementById('stat-fund').textContent = 'Under Review';
+    document.getElementById('stat-dead').textContent = '30 Sep 2025';
+
+    // ===== Tracker steps =====
+    const steps = [
+      { title:'Create Account', date:'Aug 28, 2025', done:true },
+      { title:'Fill Application Form', date:'Aug 28, 2025', done:true },
+      { title:'Upload Documents', date:'Aug 29, 2025', done:true },
+      { title:'Submitted', date:'Aug 29, 2025', done:true },
+      { title:'Under Review', date:'Aug 30, 2025', done:false },
+      { title:'Decision', date:'—', done:false },
+    ];
+    const tracker = document.getElementById('tracker');
+    steps.forEach(s=>{
+      const el = document.createElement('div'); el.className = 'step'+(s.done?' done':'');
+      el.innerHTML = `<div class="dot">${s.done?'✓':''}</div><div><div><strong>${s.title}</strong></div><small>${s.date}</small></div><div>${s.done?'<span style="color:var(--ok)">Completed</span>':'<span style="color:#bcd6f3">Pending</span>'}</div>`;
+      tracker.appendChild(el);
+    });
+
+    // ===== Notifications (mock stream) =====
+    const feed = document.getElementById('feed');
+    const notes = [
+      'Your application #DTEF-2025-001 moved to Under Review.',
+      'Reminder: Deadline for additional documents is 30 Sep 2025.',
+      'System maintenance: Sat 01:00–03:00 CAT.',
+    ];
+    function pushNote(msg){
+      const n = document.createElement('div'); n.className='note'; n.textContent = msg; n.style.opacity=0; n.style.transform='translateY(8px)';
+      feed.prepend(n); requestAnimationFrame(()=>{ n.style.transition='all .35s'; n.style.opacity=1; n.style.transform='none'; });
+    }
+    notes.forEach((m,i)=>setTimeout(()=>pushNote(m), 300*i));
+    setInterval(()=>{ pushNote('Check your inbox for updates from DTEF.'); }, 18000);
+
+    // ===== Drag & Drop uploads (demo only) =====
+    const drop = document.getElementById('drop');
+    const input = document.getElementById('file');
+    const list = document.getElementById('files');
+    function handle(files){
+      Array.from(files).forEach(f=>{
+        const li = document.createElement('li'); li.className='card'; li.textContent = `${f.name} • ${(f.size/1024).toFixed(1)} KB`;
+        list.appendChild(li);
+      });
+    }
+    drop.addEventListener('click',()=>input.click());
+    drop.addEventListener('dragover',e=>{e.preventDefault(); drop.classList.add('drag')});
+    drop.addEventListener('dragleave',()=>drop.classList.remove('drag'));
+    drop.addEventListener('drop',e=>{ e.preventDefault(); drop.classList.remove('drag'); handle(e.dataTransfer.files); });
+    input.addEventListener('change',e=> handle(e.target.files));
+
+    // ===== Quick actions (demo) =====
+    document.getElementById('startApp').addEventListener('click',()=>alert('Navigate to /application/new'));
+    document.getElementById('resumeApp').addEventListener('click',()=>alert('Navigate to /application/resume'));
+    document.getElementById('checkElig').addEventListener('click',()=>alert('Navigate to /eligibility'));
+
+    // ===== Notices list =====
+    const notelist = document.getElementById('notelist');
+    ['2025/2026 Sponsorship applications now open.','Deadline for submissions: 30 September 2025.','Appeals window closes: 14 October 2025.']
+      .forEach(t=>{ const li=document.createElement('li'); li.className='card'; li.textContent=t; notelist.appendChild(li); });
+      
+    // ===== Tlou Chatbot logic =====
+    window.addEventListener('DOMContentLoaded', ()=>{
+      const launcher = document.getElementById('chatLauncher');
+      const panel = document.getElementById('chatPanel');
+      const closeBtn = document.getElementById('chatClose');
+      const messages = document.getElementById('chatMessages');
+      const form = document.getElementById('chatForm');
+      const input = document.getElementById('chatInput');
+      const suggests = document.getElementById('chatSuggests');
+
+      function openChat(){ panel.classList.add('open'); launcher.setAttribute('aria-expanded','true'); input.focus(); if(!panel.dataset.greeted){ botSay('Dumela! I am Tlou. I can help with applications, deadlines, and documents.'); panel.dataset.greeted='1'; } }
+      function closeChat(){ panel.classList.remove('open'); launcher.setAttribute('aria-expanded','false'); launcher.focus(); }
+      launcher?.addEventListener('click',()=> panel.classList.contains('open') ? closeChat() : openChat());
+      closeBtn?.addEventListener('click', closeChat);
+      document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && panel.classList.contains('open')) closeChat(); });
+
+      // Open from sidebar link
+      const helpLink = document.querySelector('a[href="#help"]');
+      helpLink?.addEventListener('click',(e)=>{ e.preventDefault(); openChat(); });
+
+      // Auto-resize textarea
+      input?.addEventListener('input', ()=>{ input.style.height='auto'; input.style.height=Math.min(96, input.scrollHeight)+'px'; });
+
+      function addBubble(role, text){
+        const b = document.createElement('div'); b.className = 'bubble ' + role; b.innerHTML = text.replace(/\*\*(.*?)\*\*/g,'<strong>$1<\/strong>'); messages.appendChild(b); messages.scrollTop = messages.scrollHeight; return b;
+      }
+      function botTyping(on){ let t = document.getElementById('typing'); if(on){ if(!t){ t=document.createElement('div'); t.id='typing'; t.className='bubble bot'; t.innerHTML='<span class="typing" aria-hidden="true"><i></i><i></i><i></i></span> <span class="sr-only">Tlou is typing…</span>'; messages.appendChild(t);} } else { t&&t.remove(); } messages.scrollTop = messages.scrollHeight; }
+      function botSay(text){ botTyping(true); setTimeout(()=>{ botTyping(false); addBubble('bot', text); }, 600 + Math.min(1200, text.length*15)); }
+
+      function route(question){
+        const q = question.toLowerCase();
+        if(q.includes('status')) return 'For privacy I can only share general steps here. To check your personal application status, go to <strong>Dashboard → Overview</strong>. If it shows "Under Review", you will be notified by SMS/Email once a decision is made.';
+        if(q.includes('document')||q.includes('upload')) return 'Common required documents: National ID/Omang, admission letter, academic transcripts, and proof of income/OVC/RAC/SEN where applicable. Use <strong>Dashboard → Documents</strong> to upload.';
+        if(q.includes('deadline')) return 'For the 2025/2026 cycle, the portal shows a submission deadline of <strong>30 September 2025</strong>. Always confirm on the Notices section in your dashboard.';
+        if(q.includes('how') && q.includes('apply')) return 'Steps: 1) Create account, 2) Complete application form, 3) Upload documents, 4) Submit, 5) Track status. Use <strong>Quick Actions → Start new application</strong>.';
+        if(q.includes('eligibility')) return 'Priority is given to OVC, RAC, and SEN applicants, subject to programme and institution requirements. See the Eligibility page for full criteria.';
+        return "I'm here to help with applications, documents, deadlines, eligibility, and portal navigation. Could you rephrase your question?";
+      }
+
+      form?.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const text = input.value.trim(); if(!text) return; input.value=''; input.style.height='auto'; addBubble('user', text);
+        // Demo: local routing. Replace with real API call to your bot endpoint.
+        // fetch('/api/bot', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text})})
+        //   .then(r=>r.json()).then(d=> botSay(d.reply)).catch(()=> botSay(route(text)));
+        botSay(route(text));
+      });
+
+      suggests?.addEventListener('click', (e)=>{
+        const btn = e.target.closest('.chip'); if(!btn) return; input.value = btn.dataset.q; form.dispatchEvent(new Event('submit'));
+      });
+    });
+  </script>
+  
+  <!-- ===== Tlou Chatbot Widget ===== -->
+  <button id="chatLauncher" class="chat-launcher" aria-controls="chatPanel" aria-expanded="false" title="Chat with Tlou">🐘</button>
+  <div id="chatPanel" class="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chatTitle">
+    <div class="chat-header">
+      <div class="chat-title"><span class="emoji" aria-hidden="true">🐘</span> <span id="chatTitle">Tlou — Student Assistant</span></div>
+      <button id="chatClose" class="btn btn-ghost" title="Close chat">✕</button>
+    </div>
+    <div id="chatMessages" class="chat-messages" aria-live="polite" aria-relevant="additions"></div>
+    <div class="chat-suggests" id="chatSuggests">
+      <button class="chip" data-q="What is my application status?">Application status</button>
+      <button class="chip" data-q="What documents do I need to upload?">Required documents</button>
+      <button class="chip" data-q="When is the deadline?">Deadlines</button>
+      <button class="chip" data-q="How do I apply?">How to apply</button>
+    </div>
+    <form id="chatForm" class="chat-form">
+      <label class="sr-only" for="chatInput">Message</label>
+      <textarea id="chatInput" class="chat-input" rows="1" placeholder="Ask about status, deadlines, documents…" required></textarea>
+      <button id="chatSend" class="btn btn-primary chat-send" type="submit">Send</button>
+    </form>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,811 @@
+<!-- =========================
+DTEF Multi‑Step Application — Standalone Pages
+Each page includes its own internal CSS + JS and saves state to localStorage under 'dtef_app'.
+Pages: applicant.html → programme.html → results.html → documents.html → review-submit.html
+========================= -->
+
+<!-- =====================================
+FILE: applicant.html (Step 1 — Applicant)
+===================================== -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DTEF — Start Application · Step 1</title>
+<meta name="description" content="Step 1: Applicant details for DTEF sponsorship application." />
+<style>
+  :root{--blue:#2aa7ff;--blue2:#0f7cd3;--bg:#070b12;--panel:#0e1628;--line:rgba(255,255,255,.08);--text:#e9f3ff;--muted:#c6d6ea;--ok:#22c55e;--err:#ef4444;--radius:16px;--shadow:0 20px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.04);}*{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:
+    radial-gradient(900px 540px at 15% 15%, rgba(42,167,255,.18), transparent 60%),
+    radial-gradient(720px 420px at 85% 10%, rgba(15,124,211,.20), transparent 60%),
+    linear-gradient(180deg, #060a12 0%, #0a0f1a 100%);
+    color:var(--text)}
+  header{position:sticky;top:0;z-index:10;background:rgba(10,16,28,.75);backdrop-filter:saturate(160%) blur(8px);border-bottom:1px solid var(--line)}
+  .bar{max-width:1200px;margin:0 auto;height:64px;display:flex;align-items:center;gap:12px;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand img{width:36px;height:36px;filter:drop-shadow(0 0 10px rgba(42,167,255,.45))}
+  .spacer{flex:1}
+  .btn{appearance:none;border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer}
+  .btn-ghost{background:rgba(255,255,255,.04);color:#d8e9ff;border:1px solid var(--line)}
+  .btn-primary{background:linear-gradient(90deg,var(--blue2),var(--blue));color:#001221;box-shadow:0 10px 20px rgba(42,167,255,.25)}
+
+  main{max-width:1200px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 340px;gap:16px}
+  @media (max-width:1024px){main{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg, rgba(18,28,48,.72), rgba(9,14,27,.78));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .steps{display:flex;gap:10px;overflow:auto;padding:10px;border-bottom:1px solid var(--line)}
+  .chip{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);white-space:nowrap}
+  .chip[aria-current="step"], .chip.done{border-color:var(--blue)}
+  .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#0b1426;border:2px solid var(--blue)}
+  .progress{height:4px;background:rgba(255,255,255,.08);position:relative}
+  .bar{position:absolute;left:0;top:0;height:100%;width:20%;background:linear-gradient(90deg,var(--blue2),var(--blue));transition:width .35s ease}
+
+  form{display:grid;gap:12px}
+  .grid{display:grid;gap:12px}
+  .cols-2{grid-template-columns:1fr 1fr}
+  @media (max-width:680px){.cols-2{grid-template-columns:1fr}}
+  label{font-weight:800}
+  .field{margin-top:6px}
+  input,textarea{width:100%;background:#0b1426;border:1px solid var(--line);color:#e8f3ff;padding:12px;border-radius:12px;font-size:1rem}
+  input:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(42,167,255,.24)}
+  .hint{color:#cfe0f7;opacity:.9}
+  .note{padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+  .actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+  .rail{position:sticky;top:86px;height:max-content}
+  .tick{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .tick li{display:flex;gap:8px;align-items:flex-start;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px}
+
+  /* Unique, subtle animation: floating Botswana-blue blob */
+  .blob{position:fixed;inset:auto -120px -120px auto;width:240px;height:240px;background:conic-gradient(from 180deg at 50% 50%, rgba(42,167,255,.35), rgba(15,124,211,.2), transparent 60%);filter:blur(36px);border-radius:50%;opacity:.6;animation:float 8s ease-in-out infinite alternate}
+  @keyframes float{from{transform:translate(0,0) rotate(0deg)}to{transform:translate(-30px,-20px) rotate(15deg)}}
+</style>
+</head>
+<body>
+  <div class="blob" aria-hidden="true"></div>
+  <header>
+    <div class="bar">
+      <div class="brand"><img src="logo.png" alt="DTEF logo" /><strong>DTEF</strong><span class="hint" style="margin-left:8px">Start Application</span></div>
+      <div class="spacer"></div>
+      <a class="btn btn-ghost" href="dashboard.html">Back to Dashboard</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <nav class="steps" aria-label="Steps">
+        <div class="chip" aria-current="step"><div class="dot">1</div> Applicant</div>
+        <div class="chip"><div class="dot">2</div> Programme</div>
+        <div class="chip"><div class="dot">3</div> Results</div>
+        <div class="chip"><div class="dot">4</div> Documents</div>
+        <div class="chip"><div class="dot">5</div> Review</div>
+      </nav>
+      <div class="progress" aria-hidden="true"><div class="bar" style="width:0%"></div></div>
+
+      <h2>Step 1 — Applicant details</h2>
+      <p class="hint">Provide your personal and contact information. Select OVC/RAC/SEN if applicable.</p>
+
+      <form id="form">
+        <div class="grid cols-2">
+          <div>
+            <label for="first">First name</label>
+            <div class="field"><input id="first" required placeholder="Naledi" autocomplete="given-name"></div>
+          </div>
+          <div>
+            <label for="last">Last name</label>
+            <div class="field"><input id="last" required placeholder="Moyo" autocomplete="family-name"></div>
+          </div>
+          <div>
+            <label for="omang">Omang / National ID</label>
+            <div class="field"><input id="omang" required inputmode="numeric" placeholder="123456789"></div>
+          </div>
+          <div>
+            <label for="dob">Date of birth</label>
+            <div class="field"><input id="dob" required type="date"></div>
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <div class="field"><input id="email" type="email" required placeholder="you@example.com" autocomplete="email"></div>
+          </div>
+          <div>
+            <label for="phone">Phone</label>
+            <div class="field"><input id="phone" required inputmode="tel" placeholder="+267 7x xxx xxx"></div>
+          </div>
+          <div class="colspan">
+            <label for="address">Physical address</label>
+            <div class="field"><textarea id="address" rows="2" required placeholder="Village/City, Plot/House No., Ward/Locality"></textarea></div>
+          </div>
+        </div>
+
+        <div class="note">
+          <label class="hint"><input id="ovc" type="checkbox"> OVC</label>
+          <label class="hint" style="margin-left:10px"><input id="rac" type="checkbox"> RAC</label>
+          <label class="hint" style="margin-left:10px"><input id="sen" type="checkbox"> SEN</label>
+        </div>
+
+        <div class="actions">
+          <button id="save" type="button" class="btn btn-ghost">Save draft</button>
+          <a id="next" class="btn btn-primary" href="programme.html">Continue</a>
+        </div>
+      </form>
+    </section>
+
+    <aside class="card rail" aria-label="Checklist">
+      <h3>Checklist</h3>
+      <ul class="tick" id="tick">
+        <li><span>🧍</span> Applicant details completed</li>
+        <li><span>🏫</span> Programme choices captured</li>
+        <li><span>📊</span> Points entered & eligible</li>
+        <li><span>📎</span> Documents uploaded</li>
+        <li><span>✅</span> Declaration checked</li>
+      </ul>
+    </aside>
+  </main>
+
+<script>
+  const KEY='dtef_app';
+  const $=s=>document.querySelector(s);
+  const fields=['first','last','omang','dob','email','phone','address','ovc','rac','sen'];
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}
+  function save(data){localStorage.setItem(KEY, JSON.stringify(data))}
+  function hydrate(){const d=load();fields.forEach(id=>{const el=$('#'+id); if(!el) return; if(el.type==='checkbox'){el.checked=!!d[id]} else {el.value=d[id]||''}});updateChecklist()}
+  function serialize(){const o={};fields.forEach(id=>{const el=$('#'+id); if(el.type==='checkbox'){o[id]=el.checked}else{o[id]=el.value.trim()}});return o}
+  function valid(){return ['first','last','omang','dob','email','phone','address'].every(id=>$('#'+id).value.trim())}
+  function updateChecklist(){const items=$$('#tick li'); items[0].style.opacity=valid()?1:.5}
+  const $$=s=>Array.from(document.querySelectorAll(s));
+  document.addEventListener('input',()=>{const d=load();Object.assign(d,serialize());save(d);updateChecklist()});
+  $('#save').addEventListener('click',()=>{const d=load();Object.assign(d,serialize());save(d);alert('Draft saved on this device.')});
+  $('#next').addEventListener('click',e=>{if(!valid()){e.preventDefault();alert('Please complete required fields.')}})
+  hydrate();
+</script>
+</body>
+</html>
+
+
+<!-- =====================================
+FILE: programme.html (Step 2 — Programme)
+===================================== -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DTEF — Start Application · Step 2</title>
+<meta name="description" content="Step 2: Programme & institution choices for DTEF application." />
+<style>
+  :root{--blue:#2aa7ff;--blue2:#0f7cd3;--bg:#070b12;--panel:#0e1628;--line:rgba(255,255,255,.08);--text:#e9f3ff;--muted:#c6d6ea;--radius:16px;--shadow:0 20px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.04);}*{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:
+    radial-gradient(900px 540px at 85% 15%, rgba(42,167,255,.18), transparent 60%),
+    radial-gradient(720px 420px at 15% 10%, rgba(15,124,211,.20), transparent 60%),
+    linear-gradient(180deg, #060a12 0%, #0a0f1a 100%);color:var(--text)}
+  header{position:sticky;top:0;background:rgba(10,16,28,.75);border-bottom:1px solid var(--line)}
+  .bar{max-width:1200px;margin:0 auto;height:64px;display:flex;align-items:center;gap:12px;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand img{width:36px;height:36px;filter:drop-shadow(0 0 10px rgba(42,167,255,.45))}
+  .spacer{flex:1}
+  .btn{appearance:none;border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer}
+  .btn-ghost{background:rgba(255,255,255,.04);color:#d8e9ff;border:1px solid var(--line)}
+  .btn-primary{background:linear-gradient(90deg,var(--blue2),var(--blue));color:#001221;box-shadow:0 10px 20px rgba(42,167,255,.25)}
+
+  main{max-width:1200px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 340px;gap:16px}
+  @media (max-width:1024px){main{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg, rgba(18,28,48,.72), rgba(9,14,27,.78));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .steps{display:flex;gap:10px;overflow:auto;padding:10px;border-bottom:1px solid var(--line)}
+  .chip{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);white-space:nowrap}
+  .chip.done{border-color:var(--blue)}
+  .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#0b1426;border:2px solid var(--blue)}
+  .progress{height:4px;background:rgba(255,255,255,.08);position:relative}
+  .bar{position:absolute;left:0;top:0;height:100%;width:25%;background:linear-gradient(90deg,var(--blue2),var(--blue));transition:width .35s ease}
+
+  .note{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
+  .grid{display:grid;gap:12px}
+  .cols-2{grid-template-columns:1fr 1fr}
+  @media (max-width:680px){.cols-2{grid-template-columns:1fr}}
+  label{font-weight:800}
+  .field{margin-top:6px}
+  input,select{width:100%;background:#0b1426;border:1px solid var(--line);color:#e8f3ff;padding:12px;border-radius:12px;font-size:1rem}
+  input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(42,167,255,.24)}
+
+  .actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .rail{position:sticky;top:86px;height:max-content}
+
+  /* Add card pop animation */
+  .note{animation:pop .25s ease}
+  @keyframes pop{from{transform:scale(.98);opacity:.7}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand"><img src="logo.png" alt="DTEF logo" /><strong>DTEF</strong><span class="hint" style="margin-left:8px">Programme</span></div>
+      <div class="spacer"></div>
+      <a class="btn btn-ghost" href="applicant.html">Back</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <nav class="steps" aria-label="Steps">
+        <div class="chip done"><div class="dot">✓</div> Applicant</div>
+        <div class="chip" aria-current="step"><div class="dot">2</div> Programme</div>
+        <div class="chip"><div class="dot">3</div> Results</div>
+        <div class="chip"><div class="dot">4</div> Documents</div>
+        <div class="chip"><div class="dot">5</div> Review</div>
+      </nav>
+      <div class="progress" aria-hidden="true"><div class="bar" style="width:25%"></div></div>
+
+      <h2>Step 2 — Programme & institution</h2>
+      <p class="hint">You may add up to <strong>3 choices</strong>. Ensure your selection is accredited.</p>
+
+      <div id="choices"></div>
+      <button id="addChoice" class="btn btn-ghost" type="button">+ Add another choice</button>
+
+      <div class="grid cols-2" style="margin-top:10px">
+        <div>
+          <label for="region">Study region</label>
+          <div class="field"><select id="region" required><option value="">Select</option><option>Local (Botswana)</option><option>International</option></select></div>
+        </div>
+        <div>
+          <label for="start">Intended start date</label>
+          <div class="field"><input id="start" type="date" required></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btn btn-ghost" href="applicant.html">Back</a>
+        <a id="next" class="btn btn-primary" href="results.html">Continue</a>
+      </div>
+    </section>
+
+    <aside class="card rail">
+      <h3>Tip</h3>
+      <p class="hint">Choices are ordered priority 1 → 3. Duration must match programme rules.</p>
+    </aside>
+  </main>
+
+<script>
+  const KEY='dtef_app';
+  const $=s=>document.querySelector(s); const $$=s=>Array.from(document.querySelectorAll(s));
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}
+  function save(d){localStorage.setItem(KEY, JSON.stringify(d))}
+
+  const container = document.getElementById('choices');
+  function addChoice(i, data={}){
+    const wrap=document.createElement('div');wrap.className='note';
+    wrap.innerHTML=`<div class="grid cols-2">
+      <div><label>Institution</label><div class="field"><input name="institution_${i}" placeholder="University of Botswana" required></div></div>
+      <div><label>Programme</label><div class="field"><input name="programme_${i}" placeholder="BSc Computer Science" required></div></div>
+      <div><label>Level</label><div class="field"><select name="level_${i}" required><option value="">Select</option><option>Diploma</option><option>Degree</option><option>Postgraduate</option></select></div></div>
+      <div><label>Duration (years)</label><div class="field"><input name="duration_${i}" inputmode="numeric" placeholder="4" required></div></div>
+    </div>`;
+    container.appendChild(wrap);
+    // hydrate if provided
+    wrap.querySelector(`[name="institution_${i}"]`).value=data.institution||'';
+    wrap.querySelector(`[name="programme_${i}"]`).value=data.programme||'';
+    wrap.querySelector(`[name="level_${i}"]`).value=data.level||'';
+    wrap.querySelector(`[name="duration_${i}"]`).value=data.duration||'';
+  }
+
+  let count=0;
+  function ensureOne(){ if(count===0){ addChoice(++count); } }
+  ensureOne();
+  document.getElementById('addChoice').addEventListener('click',()=>{ if(count<3){ addChoice(++count); } else { alert('Maximum of 3 choices.'); } });
+
+  // Persist
+  document.addEventListener('input', ()=>{
+    const d=load();
+    d.region=$('#region').value; d.start=$('#start').value;
+    d.choices = $$('#choices .note').map((n,i)=>({
+      institution:n.querySelector(`[name="institution_${i+1}"]`).value.trim(),
+      programme:n.querySelector(`[name="programme_${i+1}"]`).value.trim(),
+      level:n.querySelector(`[name="level_${i+1}"]`).value,
+      duration:n.querySelector(`[name="duration_${i+1}"]`).value.trim()
+    }));
+    save(d);
+  });
+
+  function hydrate(){
+    const d=load();
+    $('#region').value=d.region||''; $('#start').value=d.start||'';
+    container.innerHTML=''; count=0;
+    (d.choices||[]).forEach(c=> addChoice(++count, c));
+    ensureOne();
+  }
+  function valid(){
+    const d=load();
+    const hasChoices = (d.choices||[]).length>0 && d.choices.every(c=>c.institution&&c.programme&&c.level&&c.duration);
+    return hasChoices && d.region && d.start;
+  }
+  document.getElementById('next').addEventListener('click', e=>{ if(!valid()){e.preventDefault(); alert('Please complete programme choices, region and start date.'); }});
+  hydrate();
+</script>
+</body>
+</html>
+
+
+<!-- =====================================
+FILE: results.html (Step 3 — Results & Eligibility)
+===================================== -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DTEF — Start Application · Step 3</title>
+<meta name="description" content="Step 3: Academic points & eligibility check for DTEF." />
+<style>
+  :root{--blue:#2aa7ff;--blue2:#0f7cd3;--bg:#070b12;--panel:#0e1628;--line:rgba(255,255,255,.08);--text:#e9f3ff;--muted:#c6d6ea;--ok:#22c55e;--err:#ef4444;--radius:16px;--shadow:0 20px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.04);}*{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:
+    radial-gradient(900px 540px at 20% 80%, rgba(42,167,255,.18), transparent 60%),
+    radial-gradient(720px 420px at 80% 20%, rgba(15,124,211,.20), transparent 60%),
+    linear-gradient(180deg, #060a12 0%, #0a0f1a 100%);color:var(--text)}
+  header{position:sticky;top:0;background:rgba(10,16,28,.75);border-bottom:1px solid var(--line)}
+  .bar{max-width:1200px;margin:0 auto;height:64px;display:flex;align-items:center;gap:12px;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand img{width:36px;height:36px;filter:drop-shadow(0 0 10px rgba(42,167,255,.45))}
+  .spacer{flex:1}
+  .btn{appearance:none;border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer}
+  .btn-ghost{background:rgba(255,255,255,.04);color:#d8e9ff;border:1px solid var(--line)}
+  .btn-primary{background:linear-gradient(90deg,var(--blue2),var(--blue));color:#001221;box-shadow:0 10px 20px rgba(42,167,255,.25)}
+
+  main{max-width:1200px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 340px;gap:16px}
+  @media (max-width:1024px){main{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg, rgba(18,28,48,.72), rgba(9,14,27,.78));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .steps{display:flex;gap:10px;overflow:auto;padding:10px;border-bottom:1px solid var(--line)}
+  .chip{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);white-space:nowrap}
+  .chip.done{border-color:var(--blue)}
+  .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#0b1426;border:2px solid var(--blue)}
+  .progress{height:4px;background:rgba(255,255,255,.08);position:relative}
+  .bar{position:absolute;left:0;top:0;height:100%;width:50%;background:linear-gradient(90deg,var(--blue2),var(--blue));transition:width .35s ease}
+
+  label{font-weight:800}
+  .field{margin-top:6px}
+  input,select{width:100%;background:#0b1426;border:1px solid var(--line);color:#e8f3ff;padding:12px;border-radius:12px;font-size:1rem}
+  input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(42,167,255,.24)}
+  .note{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
+  .ok{color:var(--ok)}.err{color:var(--err)}
+
+  .actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+  /* Subtle glow animation on eligibility OK */
+  .glow{animation:glow 1.2s ease}
+  @keyframes glow{0%{box-shadow:0 0 0 rgba(34,197,94,0)}70%{box-shadow:0 0 24px rgba(34,197,94,.35)}100%{box-shadow:0 0 0 rgba(34,197,94,0)}}
+</style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand"><img src="logo.png" alt="DTEF logo" /><strong>DTEF</strong><span class="hint" style="margin-left:8px">Results</span></div>
+      <div class="spacer"></div>
+      <a class="btn btn-ghost" href="programme.html">Back</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <nav class="steps" aria-label="Steps">
+        <div class="chip done"><div class="dot">✓</div> Applicant</div>
+        <div class="chip done"><div class="dot">✓</div> Programme</div>
+        <div class="chip" aria-current="step"><div class="dot">3</div> Results</div>
+        <div class="chip"><div class="dot">4</div> Documents</div>
+        <div class="chip"><div class="dot">5</div> Review</div>
+      </nav>
+      <div class="progress" aria-hidden="true"><div class="bar" style="width:50%"></div></div>
+
+      <h2>Step 3 — Academic results & eligibility</h2>
+      <p class="hint">Minimum: <strong>36 points</strong> (mainstream) or <strong>31 points</strong> (OVC/RAC/SEN). Upgraded results must still meet the minimum.</p>
+
+      <div>
+        <label for="points">BGCSE / Equivalent points</label>
+        <div class="field"><input id="points" inputmode="numeric" placeholder="e.g., 40" required></div>
+      </div>
+      <div>
+        <label for="upgraded">Did you upgrade results?</label>
+        <div class="field"><select id="upgraded" required><option value="">Select</option><option>No</option><option>Yes</option></select></div>
+      </div>
+
+      <div id="elig" class="note" style="margin-top:10px">Enter your points to check eligibility…</div>
+
+      <div class="actions">
+        <a class="btn btn-ghost" href="programme.html">Back</a>
+        <a id="next" class="btn btn-primary" href="documents.html">Continue</a>
+      </div>
+    </section>
+
+    <aside class="card" style="position:sticky;top:86px;height:max-content">
+      <h3>Heads up</h3>
+      <p class="hint">If below the cutoff, you cannot proceed to uploads.</p>
+    </aside>
+  </main>
+
+<script>
+  const KEY='dtef_app'; const $=s=>document.querySelector(s);
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}
+  function save(d){localStorage.setItem(KEY, JSON.stringify(d))}
+  function isSpecial(){const d=load(); return !!(d.ovc||d.rac||d.sen)}
+  function hydrate(){const d=load(); $('#points').value=d.points||''; $('#upgraded').value=d.upgraded||''; update();}
+  function update(){
+    const p=parseInt(($('#points').value||'').trim(),10); const elig=$('#elig'); const min=isSpecial()?31:36;
+    if(isNaN(p)){ elig.textContent='Enter your points to check eligibility…'; return false; }
+    if(p>=min){ elig.innerHTML=`<span class="ok">Eligible</span> (≥ ${min}).`; elig.classList.add('glow'); setTimeout(()=>elig.classList.remove('glow'),1200); return true; }
+    elig.innerHTML=`<span class="err">Below minimum (${min}).</span> You cannot proceed.`; return false;
+  }
+  document.addEventListener('input',()=>{const d=load(); d.points=$('#points').value.trim(); d.upgraded=$('#upgraded').value; save(d);})
+  document.getElementById('points').addEventListener('input',update);
+  document.getElementById('upgraded').addEventListener('change',update);
+  document.getElementById('next').addEventListener('click',e=>{ if(!update()){ e.preventDefault(); alert('You are not eligible based on the entered points.'); } })
+  hydrate();
+</script>
+</body>
+</html>
+
+
+<!-- =====================================
+FILE: documents.html (Step 4 — Documents)
+===================================== -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DTEF — Start Application · Step 4</title>
+<meta name="description" content="Step 4: Upload required documents for DTEF application." />
+<style>
+  :root{--blue:#2aa7ff;--blue2:#0f7cd3;--bg:#070b12;--panel:#0e1628;--line:rgba(255,255,255,.08);--text:#e9f3ff;--muted:#c6d6ea;--ok:#22c55e;--err:#ef4444;--radius:16px;--shadow:0 20px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.04);}*{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:
+    radial-gradient(900px 540px at 82% 70%, rgba(42,167,255,.18), transparent 60%),
+    radial-gradient(720px 420px at 18% 20%, rgba(15,124,211,.20), transparent 60%),
+    linear-gradient(180deg, #060a12 0%, #0a0f1a 100%);color:var(--text)}
+  header{position:sticky;top:0;background:rgba(10,16,28,.75);border-bottom:1px solid var(--line)}
+  .bar{max-width:1200px;margin:0 auto;height:64px;display:flex;align-items:center;gap:12px;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand img{width:36px;height:36px;filter:drop-shadow(0 0 10px rgba(42,167,255,.45))}
+  .spacer{flex:1}
+  .btn{appearance:none;border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer}
+  .btn-ghost{background:rgba(255,255,255,.04);color:#d8e9ff;border:1px solid var(--line)}
+  .btn-primary{background:linear-gradient(90deg,var(--blue2),var(--blue));color:#001221;box-shadow:0 10px 20px rgba(42,167,255,.25)}
+
+  main{max-width:1200px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 340px;gap:16px}
+  @media (max-width:1024px){main{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg, rgba(18,28,48,.72), rgba(9,14,27,.78));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .steps{display:flex;gap:10px;overflow:auto;padding:10px;border-bottom:1px solid var(--line)}
+  .chip{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);white-space:nowrap}
+  .chip.done{border-color:var(--blue)}
+  .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#0b1426;border:2px solid var(--blue)}
+  .progress{height:4px;background:rgba(255,255,255,.08);position:relative}
+  .bar{position:absolute;left:0;top:0;height:100%;width:75%;background:linear-gradient(90deg,var(--blue2),var(--blue));transition:width .35s ease}
+
+  label{font-weight:800}
+  .field{margin-top:6px}
+  input[type="file"]{width:100%;background:#0b1426;border:1px solid var(--line);color:#e8f3ff;padding:12px;border-radius:12px}
+  .hint{color:#cfe0f7;opacity:.9}
+
+  .drop{border:2px dashed var(--blue);border-radius:14px;padding:16px;text-align:center;margin-top:10px}
+  .drop.drag{background:rgba(42,167,255,.08)}
+  .file-list{display:grid;gap:8px;margin-top:8px}
+  .file{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+
+  .actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+  /* Cute loading shimmer on file add */
+  .file{background-image:linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.08), rgba(255,255,255,.04));background-size:200% 100%;animation:shimmer 1.2s ease infinite}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand"><img src="logo.png" alt="DTEF logo" /><strong>DTEF</strong><span class="hint" style="margin-left:8px">Documents</span></div>
+      <div class="spacer"></div>
+      <a class="btn btn-ghost" href="results.html">Back</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <nav class="steps" aria-label="Steps">
+        <div class="chip done"><div class="dot">✓</div> Applicant</div>
+        <div class="chip done"><div class="dot">✓</div> Programme</div>
+        <div class="chip done"><div class="dot">✓</div> Results</div>
+        <div class="chip" aria-current="step"><div class="dot">4</div> Documents</div>
+        <div class="chip"><div class="dot">5</div> Review</div>
+      </nav>
+      <div class="progress" aria-hidden="true"><div class="bar" style="width:75%"></div></div>
+
+      <h2>Step 4 — Upload documents</h2>
+      <p class="hint">Accepted: PDF, JPG, PNG (max 5MB each). Upload clear scans.</p>
+
+      <div>
+        <label>Statement of Results / BGCSE</label>
+        <div class="field"><input id="fResults" type="file" accept=".pdf,.jpg,.jpeg,.png" required></div>
+      </div>
+      <div>
+        <label>Omang (ID) or Birth Certificate</label>
+        <div class="field"><input id="fId" type="file" accept=".pdf,.jpg,.jpeg,.png" required></div>
+      </div>
+      <div>
+        <label>Admission Letter</label>
+        <div class="field"><input id="fAdmission" type="file" accept=".pdf,.jpg,.jpeg,.png" required></div>
+      </div>
+      <div>
+        <label>Affidavit (if names differ) / Surname change proof</label>
+        <div class="field"><input id="fAffidavit" type="file" accept=".pdf,.jpg,.jpeg,.png"></div>
+      </div>
+
+      <div id="drop" class="drop" tabindex="0">Drop additional supporting files here or click to browse
+        <input id="more" type="file" hidden multiple accept=".pdf,.jpg,.jpeg,.png" />
+      </div>
+      <div id="list" class="file-list"></div>
+
+      <div class="actions">
+        <a class="btn btn-ghost" href="results.html">Back</a>
+        <a id="next" class="btn btn-primary" href="review-submit.html">Continue</a>
+      </div>
+    </section>
+
+    <aside class="card" style="position:sticky;top:86px;height:max-content">
+      <h3>Required</h3>
+      <ul class="hint">
+        <li>BGCSE/Results</li>
+        <li>Omang/Birth Certificate</li>
+        <li>Admission letter (programme & duration)</li>
+      </ul>
+    </aside>
+  </main>
+
+<script>
+  const KEY='dtef_app'; const $=s=>document.querySelector(s);
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}
+  function save(d){localStorage.setItem(KEY, JSON.stringify(d))}
+
+  function checkFile(input){
+    const f=input.files[0]; if(!f) return true;
+    const okType=/pdf|jpeg|jpg|png$/i.test(f.type)||/\.(pdf|jpe?g|png)$/i.test(f.name);
+    const okSize=f.size<=5*1024*1024;
+    if(!okType){alert('Only PDF/JPG/PNG allowed.'); input.value=''; return false}
+    if(!okSize){alert('File exceeds 5MB.'); input.value=''; return false}
+    return true;
+  }
+  ;['fResults','fId','fAdmission','fAffidavit'].forEach(id=>{
+    const el=document.getElementById(id); el.addEventListener('change',e=>checkFile(e.target));
+  });
+
+  // Extra files
+  const drop=$('#drop'), more=$('#more'), list=$('#list');
+  function handle(files){ Array.from(files).forEach(f=>{ if(f.size<=5*1024*1024){ const row=document.createElement('div'); row.className='file'; row.textContent=`${f.name} • ${(f.size/1024).toFixed(1)} KB`; list.appendChild(row); } }); }
+  drop.addEventListener('click',()=>more.click());
+  drop.addEventListener('dragover',e=>{e.preventDefault(); drop.classList.add('drag')});
+  drop.addEventListener('dragleave',()=>drop.classList.remove('drag'));
+  drop.addEventListener('drop',e=>{e.preventDefault(); drop.classList.remove('drag'); handle(e.dataTransfer.files)});
+  more.addEventListener('change',e=> handle(e.target.files));
+
+  document.getElementById('next').addEventListener('click',e=>{
+    const reqOk = ['fResults','fId','fAdmission'].every(id=> document.getElementById(id).files.length>0);
+    if(!reqOk){ e.preventDefault(); alert('Please upload all required documents.'); }
+  });
+</script>
+</body>
+</html>
+
+
+<!-- =====================================
+FILE: review-submit.html (Step 5 — Review & Submit)
+===================================== -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DTEF — Start Application · Step 5</title>
+<meta name="description" content="Step 5: Review & declaration before submitting DTEF application." />
+<style>
+  :root{--blue:#2aa7ff;--blue2:#0f7cd3;--bg:#070b12;--panel:#0e1628;--line:rgba(255,255,255,.08);--text:#e9f3ff;--muted:#c6d6ea;--ok:#22c55e;--err:#ef4444;--radius:16px;--shadow:0 20px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.04);}*{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:
+    radial-gradient(900px 540px at 50% 10%, rgba(42,167,255,.18), transparent 60%),
+    radial-gradient(720px 420px at 50% 90%, rgba(15,124,211,.20), transparent 60%),
+    linear-gradient(180deg, #060a12 0%, #0a0f1a 100%);color:var(--text)}
+  header{position:sticky;top:0;background:rgba(10,16,28,.75);border-bottom:1px solid var(--line)}
+  .bar{max-width:1200px;margin:0 auto;height:64px;display:flex;align-items:center;gap:12px;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand img{width:36px;height:36px;filter:drop-shadow(0 0 10px rgba(42,167,255,.45))}
+  .spacer{flex:1}
+  .btn{appearance:none;border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer}
+  .btn-ghost{background:rgba(255,255,255,.04);color:#d8e9ff;border:1px solid var(--line)}
+  .btn-primary{background:linear-gradient(90deg,var(--blue2),var(--blue));color:#001221;box-shadow:0 10px 20px rgba(42,167,255,.25)}
+
+  main{max-width:1200px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 340px;gap:16px}
+  @media (max-width:1024px){main{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg, rgba(18,28,48,.72), rgba(9,14,27,.78));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .steps{display:flex;gap:10px;overflow:auto;padding:10px;border-bottom:1px solid var(--line)}
+  .chip{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);white-space:nowrap}
+  .chip.done{border-color:var(--blue)}
+  .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#0b1426;border:2px solid var(--blue)}
+  .progress{height:4px;background:rgba(255,255,255,.08);position:relative}
+  .bar{position:absolute;left:0;top:0;height:100%;width:100%;background:linear-gradient(90deg,var(--blue2),var(--blue));}
+
+  .kv{display:grid;gap:10px}
+  .row{display:grid;grid-template-columns:220px 1fr;gap:10px;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px}
+  @media (max-width:680px){.row{grid-template-columns:1fr}}
+  .note{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
+  .ok{color:var(--ok)} .err{color:var(--err)}
+  .actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+  /* Submit confetti animation */
+  .confetti{position:fixed;inset:0;pointer-events:none}
+</style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand"><img src="logo.png" alt="DTEF logo" /><strong>DTEF</strong><span class="hint" style="margin-left:8px">Review & Submit</span></div>
+      <div class="spacer"></div>
+      <a class="btn btn-ghost" href="documents.html">Back</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <nav class="steps" aria-label="Steps">
+        <div class="chip done"><div class="dot">✓</div> Applicant</div>
+        <div class="chip done"><div class="dot">✓</div> Programme</div>
+        <div class="chip done"><div class="dot">✓</div> Results</div>
+        <div class="chip done"><div class="dot">✓</div> Documents</div>
+        <div class="chip" aria-current="step"><div class="dot">5</div> Review</div>
+      </nav>
+      <div class="progress" aria-hidden="true"><div class="bar"></div></div>
+
+      <h2>Step 5 — Review & declaration</h2>
+      <p class="hint">Confirm the details below. You can go back to edit before submitting.</p>
+
+      <div id="kv" class="kv"></div>
+
+      <div class="note" style="margin-top:10px">
+        <label class="hint" style="display:block"><input id="decl1" type="checkbox"> I declare that the information given is true and I consent to verification.</label>
+        <label class="hint" style="display:block"><input id="decl2" type="checkbox"> I understand that meeting minimum requirements/admission does not guarantee sponsorship.</label>
+      </div>
+
+      <div class="actions">
+        <a class="btn btn-ghost" href="documents.html">Back</a>
+        <button id="submit" class="btn btn-primary">Submit application</button>
+      </div>
+      <div id="status" class="hint" role="status" aria-live="polite" style="margin-top:8px"></div>
+    </section>
+
+    <aside class="card" style="position:sticky;top:86px;height:max-content">
+      <h3>Before you submit</h3>
+      <ul class="hint"><li>Ensure all required documents are uploaded.</li><li>Double-check Omang, email, and phone.</li></ul>
+    </aside>
+  </main>
+  <canvas id="fx" class="confetti"></canvas>
+
+<script>
+  const KEY='dtef_app'; const $=s=>document.querySelector(s);
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}
+  function line(k,v){const row=document.createElement('div'); row.className='row'; row.innerHTML=`<div style="opacity:.85">${k}</div><div><strong>${v||'—'}</strong></div>`; return row}
+  function build(){ const d=load(); const kv=$('#kv'); kv.innerHTML='';
+    [['First name',d.first],['Last name',d.last],['Omang',d.omang],['DOB',d.dob],['Email',d.email],['Phone',d.phone],['Address',d.address],
+     ['Special Category', ['ovc','rac','sen'].filter(k=>d[k]).map(k=>k.toUpperCase()).join(', ')||'—'],
+     ['Study Region',d.region],['Start date',d.start],['Points', d.points + (d.upgraded==='Yes'?' (upgraded)':'')]
+    ].forEach(([k,v])=> kv.appendChild(line(k,v)));
+    (d.choices||[]).forEach((c,i)=>{ kv.appendChild(line(`Choice ${i+1} — Institution`,c.institution)); kv.appendChild(line(`Choice ${i+1} — Programme`,c.programme)); kv.appendChild(line(`Choice ${i+1} — Level`,c.level)); kv.appendChild(line(`Choice ${i+1} — Duration (years)`,c.duration)); });
+  }
+  build();
+
+  // Submit (demo)
+  function confetti(){ const canvas=$('#fx'); const ctx=canvas.getContext('2d'); const dpr=window.devicePixelRatio||1; canvas.width=innerWidth*dpr; canvas.height=innerHeight*dpr; ctx.scale(dpr,dpr);
+    const parts = Array.from({length:100},()=>({x:Math.random()*innerWidth,y:-20-Math.random()*100,dx:(Math.random()-.5)*2,dy:2+Math.random()*2,sz:4+Math.random()*4,h:200+Math.random()*55,s:70+Math.random()*30,l:60+Math.random()*20}));
+    let t=0; function step(){ ctx.clearRect(0,0,innerWidth,innerHeight); parts.forEach(p=>{ p.x+=p.dx; p.y+=p.dy; ctx.fillStyle=`hsl(${p.h},${p.s}%,${p.l}%)`; ctx.fillRect(p.x,p.y,p.sz,p.sz);}); if(t++<120) requestAnimationFrame(step); else ctx.clearRect(0,0,innerWidth,innerHeight);} step(); }
+
+  document.getElementById('submit').addEventListener('click', ()=>{
+    if(!$('#decl1').checked||!$('#decl2').checked){ alert('You must accept both declarations.'); return; }
+    const status=$('#status'); status.textContent='Submitting your application…';
+    setTimeout(()=>{
+      const ref='DTEF-'+new Date().getFullYear()+'-'+Math.floor(Math.random()*900+100);
+      // Save a submission record for the dashboard & confirmation page
+      const SUB_KEY='dtef_submission';
+      const rec={ ref, status:'Under Review', submittedAt:new Date().toISOString() };
+      localStorage.setItem(SUB_KEY, JSON.stringify(rec));
+      // Optional: clear draft after submit
+      // localStorage.removeItem('dtef_app');
+      // Brief success text before redirect
+      status.innerHTML=`<span class="ok">Submitted successfully.</span> Reference: <strong>${ref}</strong>. Redirecting to confirmation…`;
+      // Tiny delay for UX/animation, then go to Confirmation page
+      setTimeout(()=>{ window.location.href = 'confirmation.html?ref='+encodeURIComponent(ref); }, 600);
+    }, 600);
+  });
+</script>
+</body>
+</html>
+
+<!-- =====================================
+FILE: confirmation.html (Confirmation Page)
+===================================== -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DTEF — Application Submitted</title>
+<meta name="description" content="Confirmation page for a submitted DTEF sponsorship application." />
+<style>
+  :root{--blue:#2aa7ff;--blue2:#0f7cd3;--bg:#070b12;--panel:#0e1628;--line:rgba(255,255,255,.08);--text:#e9f3ff;--muted:#c6d6ea;--ok:#22c55e;--radius:16px;--shadow:0 20px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.04);}*{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:
+    radial-gradient(900px 540px at 50% 10%, rgba(42,167,255,.18), transparent 60%),
+    radial-gradient(720px 420px at 50% 90%, rgba(15,124,211,.20), transparent 60%),
+    linear-gradient(180deg, #060a12 0%, #0a0f1a 100%);color:var(--text)}
+  header{position:sticky;top:0;background:rgba(10,16,28,.75);border-bottom:1px solid var(--line)}
+  .bar{max-width:900px;margin:0 auto;height:64px;display:flex;align-items:center;gap:12px;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand img{width:36px;height:36px;filter:drop-shadow(0 0 10px rgba(42,167,255,.45))}
+  .spacer{flex:1}
+  .btn{appearance:none;border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer}
+  .btn-primary{background:linear-gradient(90deg,var(--blue2),var(--blue));color:#001221;box-shadow:0 10px 20px rgba(42,167,255,.25)}
+  .btn-ghost{background:rgba(255,255,255,.04);color:#d8e9ff;border:1px solid var(--line)}
+
+  main{max-width:900px;margin:0 auto;padding:24px}
+  .card{background:linear-gradient(180deg, rgba(18,28,48,.72), rgba(9,14,27,.78));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;text-align:center}
+  .check{width:86px;height:86px;border-radius:50%;margin:18px auto;background:linear-gradient(90deg,var(--blue2),var(--blue));color:#001221;display:grid;place-items:center;font-size:42px;animation:pop .35s ease}
+  @keyframes pop{from{transform:scale(.8);opacity:.7}to{transform:scale(1);opacity:1}}
+  .meta{display:grid;gap:6px;margin:14px auto}
+  .meta b{font-size:1.1rem}
+  .info{display:grid;gap:10px;text-align:left;margin:16px auto;max-width:680px}
+  .note{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
+  .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+  footer{margin:14px 0 20px;color:#bcd6f3;font-size:.9rem;text-align:center}
+</style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand"><img src="logo.png" alt="DTEF logo" /><strong>DTEF</strong><span class="hint" style="margin-left:8px">Confirmation</span></div>
+      <div class="spacer"></div>
+      <a class="btn btn-ghost" href="review-submit.html">Back</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="check">✓</div>
+      <h1>Application Submitted</h1>
+      <p class="hint">Thank you. We have received your sponsorship application.</p>
+
+      <div class="meta">
+        <div>Reference:</div>
+        <b id="ref">—</b>
+        <div id="submittedAt" class="hint">—</div>
+        <div id="status" class="note" style="margin-top:8px">Status: <strong>—</strong></div>
+      </div>
+
+      <div class="info">
+        <div class="note">• A confirmation email has been sent. Keep your reference safe.</div>
+        <div class="note">• If additional documents are requested, you will receive an SMS/Email and see a notification on your dashboard.</div>
+        <div class="note">• You can track progress any time from your dashboard.</div>
+      </div>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="dashboard.html">Go to Dashboard</a>
+        <button id="print" class="btn btn-ghost">Print</button>
+        <button id="resend" class="btn btn-ghost">Resend confirmation email</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>© 2025 Department of Tertiary Education Financing, Botswana.</footer>
+
+<script>
+  const SUB_KEY='dtef_submission';
+  function qs(name){const u=new URL(location.href); return u.searchParams.get(name)}
+  const ref = qs('ref') || (JSON.parse(localStorage.getItem(SUB_KEY)||'{}').ref || '—');
+  const rec = JSON.parse(localStorage.getItem(SUB_KEY)||'{}');
+  document.getElementById('ref').textContent = ref;
+  if(rec.submittedAt){ document.getElementById('submittedAt').textContent = new Date(rec.submittedAt).toLocaleString(); }
+  document.querySelector('#status strong').textContent = rec.status || 'Under Review';
+  document.getElementById('print').addEventListener('click',()=>window.print());
+  document.getElementById('resend').addEventListener('click',()=>{
+    // Replace with real API call: POST /api/applications/{ref}/resend-confirmation
+    alert('A new confirmation email will be sent to your registered address (demo).');
+  });
+</script>
+</body>
+</html>
+
